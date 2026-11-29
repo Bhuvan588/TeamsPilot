@@ -3,9 +3,11 @@ package com.example.teampilot;
 
 import com.example.teampilot.document.chunking.HeadingBasedChunkingStrategy;
 import com.example.teampilot.document.chunking.TokenBasedChunkingStrategy;
+import com.example.teampilot.document.evaluation.RetrievalMetrics;
 import com.example.teampilot.document.model.DocumentChunk;
 import com.example.teampilot.document.model.DocumentStructure;
 import com.example.teampilot.document.model.ExtractedDocument;
+import com.example.teampilot.document.model.HybridSearchResult;
 import com.example.teampilot.document.service.DocumentChunkingService;
 import com.example.teampilot.document.service.DocumentStructureAnalyzer;
 
@@ -14,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -194,5 +197,42 @@ class TeampilotApplicationTests {
 			System.out.println("Section: " + chunk.section());
 			System.out.println("Content: " + chunk.content());
 		});
+	}
+
+	@Test
+	void shouldCalculateRetrievalMetrics() {
+
+		List<HybridSearchResult> results = List.of(
+				createResult(5),
+				createResult(2),
+				createResult(4),
+				createResult(3),
+				createResult(1)
+		);
+
+		Set<Integer> relevantChunks = Set.of(2, 3);
+
+		RetrievalMetrics.Result metrics =
+				RetrievalMetrics.calculate(
+						results,
+						relevantChunks,
+						5
+				);
+
+		assertEquals(1.0, metrics.recallAtK());
+		assertEquals(0.4, metrics.precisionAtK());
+		assertEquals(0.5, metrics.reciprocalRank());
+	}
+
+	private HybridSearchResult createResult(int chunkIndex) {
+		return new HybridSearchResult(
+				"chunk-" + chunkIndex,
+				"Sample content",
+				"resume.pdf",
+				"document-123",
+				chunkIndex,
+				"GENERAL",
+				0.01
+		);
 	}
 }

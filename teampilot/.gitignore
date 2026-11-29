@@ -34,3 +34,6 @@ build/
 
 ### Python / Reranker Service ###
 teampilot/src/reranker-service/env/
+### Python / Reranker Service ###
+src/reranker-service/env/
+**/__pycache__/
