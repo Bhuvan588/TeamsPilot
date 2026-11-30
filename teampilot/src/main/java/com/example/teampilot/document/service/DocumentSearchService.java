@@ -46,28 +46,64 @@ public class DocumentSearchService {
             FilterExpressionBuilder builder =
                     new FilterExpressionBuilder();
 
-            Filter.Expression expression = null;
-
             boolean hasDocumentId = filter.documentId() != null
                     && !filter.documentId().isBlank();
 
             boolean hasSection = filter.section() != null
                     && !filter.section().isBlank();
 
-            if (hasDocumentId && hasSection) {
+            boolean hasTeamsDocumentId = filter.teamsDocumentId() != null
+                    && !filter.teamsDocumentId().isBlank();
+
+            Filter.Expression expression = null;
+
+            if (hasDocumentId && hasSection && hasTeamsDocumentId) {
+
+                expression = builder.and(
+                        builder.and(
+                                builder.eq("documentId", filter.documentId()),
+                                builder.eq("section", filter.section())
+                        ),
+                        builder.eq("teamsDocumentId", filter.teamsDocumentId())
+                ).build();
+
+            } else if (hasDocumentId && hasSection) {
+
                 expression = builder.and(
                         builder.eq("documentId", filter.documentId()),
                         builder.eq("section", filter.section())
                 ).build();
 
+            } else if (hasDocumentId && hasTeamsDocumentId) {
+
+                expression = builder.and(
+                        builder.eq("documentId", filter.documentId()),
+                        builder.eq("teamsDocumentId", filter.teamsDocumentId())
+                ).build();
+
+            } else if (hasSection && hasTeamsDocumentId) {
+
+                expression = builder.and(
+                        builder.eq("section", filter.section()),
+                        builder.eq("teamsDocumentId", filter.teamsDocumentId())
+                ).build();
+
             } else if (hasDocumentId) {
+
                 expression = builder.eq(
                         "documentId", filter.documentId()
                 ).build();
 
             } else if (hasSection) {
+
                 expression = builder.eq(
                         "section", filter.section()
+                ).build();
+
+            } else if (hasTeamsDocumentId) {
+
+                expression = builder.eq(
+                        "teamsDocumentId", filter.teamsDocumentId()
                 ).build();
             }
 

@@ -22,16 +22,31 @@ public class DocumentVectorStoreService {
             String documentId,
             String filename) {
 
+        storeChunks(chunks, documentId, filename, Map.of());
+    }
+
+    public void storeChunks(
+            List<DocumentChunk> chunks,
+            String documentId,
+            String filename,
+            Map<String, Object> additionalMetadata) {
+
         List<Document> documents = chunks.stream()
-                .map(chunk -> new Document(
-                        chunk.content(),
-                        Map.of(
-                                "documentId", documentId,
-                                "filename", filename,
-                                "chunkIndex", chunk.chunkIndex(),
-                                "section", chunk.section()==null ? "GENERAL" : chunk.section()
-                        )
-                ))
+                .map(chunk -> {
+                    Map<String, Object> metadata = new java.util.HashMap<>(
+                            additionalMetadata
+                    );
+
+                    metadata.put("documentId", documentId);
+                    metadata.put("filename", filename);
+                    metadata.put("chunkIndex", chunk.chunkIndex());
+                    metadata.put(
+                            "section",
+                            chunk.section() == null ? "GENERAL" : chunk.section()
+                    );
+
+                    return new Document(chunk.content(), metadata);
+                })
                 .toList();
 
         vectorStore.add(documents);

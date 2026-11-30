@@ -5,6 +5,7 @@ import com.example.teampilot.integration.teams.model.*;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -18,6 +19,33 @@ public class MockTeamsClient implements TeamsClient {
     private final List<ChatMessage> messages;
 
     private final List<SharedDocument> documents;
+
+    private static final String MOCK_DOCUMENT_CONTENT = """
+        Database Migration Plan
+
+        Objective:
+        Migrate the existing database to PostgreSQL.
+
+        Migration Strategy:
+        1. Analyze the existing database schema.
+        2. Prepare the PostgreSQL schema.
+        3. Migrate the data into a staging environment.
+        4. Validate migrated records.
+        5. Perform performance testing.
+
+        Indexing:
+        Evaluate indexing strategies for frequently accessed tables.
+
+        Risks:
+        - Data inconsistency during migration.
+        - Query performance degradation.
+        - Application downtime.
+
+        Next Steps:
+        - Rahul will prepare the migration plan by Friday.
+        - The team will evaluate database indexing requirements.
+        - Priya will evaluate database indexing requirements.
+        """;
 
     public MockTeamsClient() {
 
@@ -78,13 +106,13 @@ public class MockTeamsClient implements TeamsClient {
         documents = List.of(
                 new SharedDocument(
                         "doc-101",
-                        "Database_Migration_Plan.pdf",
+                        "Database_Migration_Plan.txt",
                         "user-101",
                         "Rahul Sharma",
                         "chat-101",
-                        "https://example.com/database-migration.pdf",
-                        "application/pdf",
-                        now.minusSeconds(20*60*60)
+                        "mock://doc-101",
+                        "text/plain",
+                        now.minusSeconds(20 * 60 * 60)
                 )
         );
     }
@@ -138,5 +166,19 @@ public class MockTeamsClient implements TeamsClient {
                 .max((a, b) ->
                         a.sharedAt().compareTo(b.sharedAt())
                 );
+    }
+
+    @Override
+    public Optional<TeamsDocumentContent> downloadDocument(String documentId) {
+
+        return documents.stream()
+                .filter(document -> document.id().equals(documentId))
+                .findFirst()
+                .map(document -> new TeamsDocumentContent(
+                        document.id(),
+                        document.name(),
+                        document.mimeType(),
+                        MOCK_DOCUMENT_CONTENT.getBytes(StandardCharsets.UTF_8)
+                ));
     }
 }

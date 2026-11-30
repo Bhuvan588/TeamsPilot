@@ -3,6 +3,7 @@ package com.example.teampilot.integration.teams.client;
 
 import com.example.teampilot.integration.teams.model.ChatMessage;
 import com.example.teampilot.integration.teams.model.SharedDocument;
+import com.example.teampilot.integration.teams.model.TeamsDocumentContent;
 import com.example.teampilot.integration.teams.model.TeamsUser;
 
 import java.time.Instant;
@@ -22,4 +23,6 @@ public interface TeamsClient {
     Optional<SharedDocument> getLatestSharedDocument(
             String personId
     );
+
+    Optional<TeamsDocumentContent> downloadDocument(String documentId);
 }
